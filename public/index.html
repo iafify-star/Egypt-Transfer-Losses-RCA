@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>نواقص التحويلات</title>
+<style>
+:root{color-scheme:light dark;--color-fg:light-dark(#1a1a18,#f2f1ec);--color-fg-muted:light-dark(#66655f,#a9a79e);--color-bg:light-dark(#fff,#151514);--color-panel:light-dark(#f8f7f4,#211f1d);--color-border-line:light-dark(#dedcd4,#3a3833);--color-ok:light-dark(#24703a,#6fcf8a);--color-bad:light-dark(#b3261e,#ff7a6e);--bar:light-dark(#3b6fb5,#6f9fe0);--cds-radius:8px;--cds-chart-grid:light-dark(#e6e4dc,#33312d);--cds-text-secondary:var(--color-fg-muted);--cds-surface-popover:var(--color-panel);--cds-border:var(--color-border-line);--cds-shadow-popover:0 4px 14px #0003}
+body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:var(--color-bg);color:var(--color-fg);font-family:"Segoe UI",Tahoma,system-ui,sans-serif}
+.tl{font-family:inherit}
+#login{max-width:26em;margin:12vh auto;display:grid;gap:.9em;line-height:1.6}#login[hidden],#login [hidden]{display:none}
+#login h1{font-size:1.5em;margin:0}#login p{margin:0}#login label{display:grid;gap:.3em}
+#login input,#login button{font:inherit;min-height:46px;padding:.4em .8em;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:inherit}
+#login button{cursor:pointer;font-weight:600}#login-err{color:var(--color-bad)}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>نواقص التحويلات</h1>
+  <p>اكتب المفتاح السري علشان الموقع يقرا الشيت. بيتحفظ على الجهاز ده بس.</p>
+  <label id="api-row">رابط الـ Web app<input id="api" type="url" dir="ltr" autocomplete="off"></label>
+  <label>المفتاح السري<input id="key" type="password" dir="ltr" required autocomplete="off"></label>
+  <p id="login-err" role="alert"></p>
+  <button>دخول</button>
+</form>
+<style>
+.tl{direction:rtl;font-size:16px;font-family:var(--font-anthropic-sans),"Segoe UI",Tahoma,sans-serif;color:var(--color-fg);background:var(--color-bg);line-height:1.55;outline:none}
+.tl *{box-sizing:border-box;min-width:0}
+.tl [hidden]{display:none!important}
+.tl.big{font-size:20px}
+.tl:fullscreen{overflow:auto;padding:1.5em 2.5em}
+.tl .top{display:flex;flex-wrap:wrap;gap:.75em 1.25em;align-items:center;justify-content:space-between;margin-bottom:1em}
+.tl h1{font-size:1.5em;font-weight:600;margin:0;line-height:1.25}
+.tl h2{font-size:1.75em;font-weight:600;margin:0 0 .5em;line-height:1.35;max-width:36em;text-wrap:balance}
+.tl h3{font-size:1.06em;font-weight:600;margin:0 0 .15em}
+.tl p{margin:0}
+.tl .mut{color:var(--color-fg-muted);font-size:.875em}
+.tl .h3sub{margin-bottom:1em}
+.tl .act{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}
+.tl button,.tl .btn,.tl input{font:inherit;font-size:.94em;min-height:2.75em;padding:.35em 1em;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tl input{cursor:text;width:min(24em,100%);margin-bottom:.75em}
+.tl button:focus-visible,.tl .btn:focus-visible,.tl input:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.tl .tabs{display:flex;gap:.25em;overflow-x:auto;border-bottom:1px solid var(--color-border-line);margin-bottom:1.75em}
+.tl .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none;color:var(--color-fg-muted)}
+.tl .tabs button[aria-selected=true]{color:var(--color-fg);font-weight:600;border-bottom-color:var(--color-bad)}
+.tl .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:1.5em 2em;padding:1.25em 0 1.75em;border-bottom:1px solid var(--color-border-line);margin-bottom:1.75em}
+.tl .kp b{display:block;font-size:2.4em;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.tl .kp .lead b{font-size:3.6em;color:var(--color-bad)}
+.tl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24em,100%),1fr));gap:2.25em 3em;margin-bottom:2.25em}
+.tl .blk{margin-bottom:2.25em}
+.tl .bars{min-height:8em}
+.tl .bar{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) auto;gap:.75em;align-items:center;padding:.32em 0}
+.tl .bar .lab{line-height:1.3;overflow-wrap:anywhere}
+.tl .bar .lab small{display:block;color:var(--color-fg-muted);font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .bar .trk{height:1.35em}
+.tl .bar .trk i{display:block;height:100%;border-radius:3px 0 0 3px;min-width:2px}
+.tl .bar .val{font-variant-numeric:tabular-nums;direction:ltr;text-align:left;min-width:4em;font-weight:600}
+.tl .bar .val small{display:block;color:var(--color-fg-muted);font-weight:400;font-size:.8em;direction:rtl}
+.tl .pts{list-style:none;margin:0;padding:0}
+.tl .pts li{padding:.6em 0;border-bottom:1px solid var(--color-border-line);display:flex;justify-content:space-between;gap:1em}
+.tl .pts li:last-child{border:0}
+.tl .pts b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl .ch{position:relative;min-height:17em;direction:ltr}
+.tl .ch svg{display:block;width:100%;overflow:visible}
+.tl .ch text{fill:var(--cds-text-secondary);font-size:.78em;font-family:inherit}
+.tl .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:.45em .7em;font-size:.85em;direction:rtl;white-space:pre-line;z-index:2}
+.tl .scr{overflow:auto;max-height:34em;border-top:1px solid var(--color-border-line);border-bottom:1px solid var(--color-border-line)}
+.tl table{border-collapse:collapse;width:100%;font-size:.9em}
+.tl th{position:sticky;top:0;background:var(--color-bg);text-align:right;font-weight:600;padding:.6em .7em;white-space:nowrap;border-bottom:1px solid var(--color-border-line);z-index:1}
+.tl td{padding:.5em .7em;border-bottom:1px solid var(--color-border-line);vertical-align:top;text-align:right}
+.tl td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}
+.tl td.c{direction:ltr;text-align:right;white-space:nowrap}
+.tl td.w{min-width:14em}
+.tl td.bad{color:var(--color-bad);font-weight:600}
+.tl td.ok{color:var(--color-ok);font-weight:600}
+.tl .foot{display:flex;justify-content:space-between;gap:1em;margin-top:1.5em}
+.tl .flt{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em}.tl .flt input{margin:0;flex:1 1 14em}.tl select{font:inherit;min-height:2.75em;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.tl .ppl details{border-bottom:1px solid var(--color-border-line)}
+.tl .ppl summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2em 1em;padding:.8em .25em;cursor:pointer;list-style:none}
+.tl .ppl summary::-webkit-details-marker{display:none}
+.tl .ppl summary:focus-visible{outline:2px solid var(--color-fg)}
+.tl .ppl .nm{font-weight:600}.tl .ppl .nm small{font-weight:400;color:var(--color-fg-muted);margin-inline-start:.5em}
+.tl .ppl .vl{font-weight:600;font-size:1.15em;font-variant-numeric:tabular-nums}
+.tl .ppl .fl{color:var(--color-bad);font-size:.9em}
+.tl .ppl .in{padding:0 .25em 1em}
+@media(max-width:600px){.tl h2{font-size:1.35em}.tl .kp .lead b{font-size:2.8em}.tl .kp b{font-size:1.9em}.tl .bar{grid-template-columns:6.5em minmax(0,1fr) auto}}
+@media print{.tl .tabs,.tl .act,.tl .foot,.tl input{display:none}.tl section+section{break-before:page}.tl .scr{max-height:none}}
+</style>
+<div class="tl" id="app" hidden lang="ar" dir="rtl">
+<div class="top">
+  <div>
+    <h1 id="title">نواقص التحويلات من المخزن للستورز</h1>
+    <p class="mut">يوم النقص <span data-draw="day" data-source="summary" data-field="value" data-where="key=day">—</span>، <span data-draw="loaded" data-source="summary" data-field="note" data-where="key=loaded">—</span></p>
+    <p class="mut" id="note" role="status"></p>
+  </div>
+  <div class="act">
+    <button type="button" id="reload">حدّث الأرقام</button>
+    <button type="button" id="present" aria-pressed="false"><span class="on">وضع العرض</span><span class="off" hidden>خروج من العرض</span></button>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/1HXpGBvFzrmBeP6Hm0e9_jccR5qdDQ4PNueEC1P-9JO4/edit">افتح الشيت</a>
+    <button type="button" id="logout">خروج</button>
+  </div>
+</div>
+<div class="tabs" role="tablist" aria-label="صفحات العرض">
+  <button type="button" role="tab" data-go="overview" aria-selected="true">الملخص</button>
+  <button type="button" role="tab" data-go="hours" aria-selected="false">الساعات</button>
+  <button type="button" role="tab" data-go="stores" aria-selected="false">الستورز والأقسام</button>
+  <button type="button" role="tab" data-go="top20" aria-selected="false">أغلى 20 باركود</button>
+  <button type="button" role="tab" data-go="people" aria-selected="false">البيكرز والسورترز</button>
+  <button type="button" role="tab" data-go="persons" aria-selected="false">مشاكل كل واحد</button>
+  <button type="button" role="tab" data-go="shifts" aria-selected="false">الشيفتات</button>
+  <button type="button" role="tab" data-go="qc" aria-selected="false">الـQC والتوتات</button>
+  <button type="button" role="tab" data-go="swaps" aria-selected="false">تبديل وتالف</button>
+  <button type="button" role="tab" data-go="all" aria-selected="false">كل الباركودات</button>
+</div>
+
+<section id="overview">
+  <h2 id="overview-h">ناقص <span data-draw="k-units" data-source="summary" data-field="value" data-where="key=units">—</span> قطعة، والقيمة <span data-draw="cmp-word">—</span> متوسط آخر 7 أيام بـ<span data-draw="cmp-pct" data-source="compare" data-field="change" data-where="metric=value">—</span></h2>
+  <div class="kp" id="kpis" data-embeddable>
+    <div class="lead"><span class="mut">قيمة الناقص</span><b data-draw="k-value" data-source="summary" data-field="value" data-where="key=value">—</b><span class="mut">متوسط 7 أيام: <span data-draw="k-avg" data-source="compare" data-field="average" data-where="metric=value">—</span></span></div>
+    <div><span class="mut">نسبة الناقص من المبعوت</span><b data-draw="k-pct" data-source="summary" data-field="value" data-where="key=pct">—</b><span class="mut"><span data-draw="k-barcodes" data-source="summary" data-field="value" data-where="key=barcodes">—</span> باركود في <span data-draw="k-stores" data-source="summary" data-field="value" data-where="key=stores">—</span> ستور</span></div>
+    <div><span class="mut">قيمة الزيادة</span><b data-draw="k-exv" data-source="summary" data-field="value" data-where="key=excess_value">—</b><span class="mut"><span data-draw="k-exu" data-source="summary" data-field="value" data-where="key=excess_units">—</span> قطعة</span></div>
+    <div><span class="mut">قيمة التالف</span><b data-draw="k-dmv" data-source="summary" data-field="value" data-where="key=damaged_value">—</b><span class="mut"><span data-draw="k-dmu" data-source="summary" data-field="value" data-where="key=damaged_units">—</span> قطعة</span></div>
+  </div>
+  <div class="two">
+    <div id="by-facility" data-embeddable>
+      <h3>قيمة الناقص حسب المخزن</h3><p class="mut h3sub">والنسبة من القطع المبعوتة من كل مخزن</p>
+      <div class="bars dash-skeleton" data-draw="fac" data-source="facility"></div>
+    </div>
+    <div id="points" data-embeddable>
+      <h3>نقاط تتقال في العرض</h3><p class="mut h3sub">بتتحسب لوحدها من أرقام اليوم</p>
+      <ul class="pts" data-source="points summary">
+        <li><span>أعلى ستور في القيمة: <span data-draw="p-store">—</span></span><b data-draw="p-storev">—</b></li>
+        <li><span>أعلى ستور في النسبة: <span data-draw="p-rate">—</span></span><b data-draw="p-ratev">—</b></li>
+        <li><span>أعلى ساعة بيك في الناقص: <span data-draw="p-pick">—</span></span><b data-draw="p-pickv">—</b></li>
+        <li><span>توتات ضاعت بالكامل: <span data-draw="p-totes">—</span></span><b data-draw="p-totesv">—</b></li>
+        <li><span>ناقص مالوش أي بيك جوب</span><b data-draw="p-untr">—</b></li>
+        <li><span>ناقص من الـH cage (هاي فاليو)</span><b data-draw="p-h">—</b></li>
+        <li><span>قطع زيادة في ستورز تانية من نفس الباركودات</span><b data-draw="p-sw">—</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="hours" hidden>
+  <h2 id="hours-h">أكتر ناقص اتعمله بيك الساعة <span data-draw="h-pick">—</span>، واتسجل في الستورز الساعة <span data-draw="h-mark">—</span></h2>
+  <div class="blk" id="hour-pick" data-embeddable><h3>قيمة الناقص حسب ساعة البيك في المخزن</h3>
+    <p class="mut h3sub">في <span data-draw="h-un" data-source="untraced" data-field="value" data-row="0">—</span> قيمة مالهاش سكان بيك، أغلبها باتش بيك، ومش داخلة في الرسم</p>
+    <div class="ch dash-skeleton" data-draw="c-pick" data-source="hours"></div></div>
+  <div class="blk" id="hour-mark" data-embeddable><h3>قيمة الناقص حسب ساعة التسجيل في الستور</h3>
+    <p class="mut h3sub">الشرطة على كل عمود هي متوسط آخر 7 أيام لنفس الساعة</p>
+    <div class="ch dash-skeleton" data-draw="c-mark" data-source="hours"></div></div>
+</section>
+
+<section id="stores" hidden>
+  <h2 id="stores-h">أعلى 5 ستورز عليهم <span data-draw="s-share" data-source="topshare" data-field="share" data-row="0">—</span> من قيمة الناقص</h2>
+  <div class="two">
+    <div id="stores-value" data-embeddable><h3>أعلى 10 ستورز في قيمة الناقص</h3><p class="mut h3sub">تحت القيمة: عدد القطع</p><div class="bars dash-skeleton" data-draw="b-stores" data-source="stores"></div></div>
+    <div id="stores-rate" data-embeddable><h3>أعلى 10 ستورز في نسبة الناقص</h3><p class="mut h3sub">الناقص من القطع المبعوتة للستور</p><div class="bars dash-skeleton" data-draw="b-rate" data-source="stores"></div></div>
+  </div>
+  <div class="blk" id="cats-value" data-embeddable><h3>أعلى 10 أقسام في قيمة الناقص</h3><p class="mut h3sub">تحت القيمة: عدد القطع</p><div class="bars dash-skeleton" data-draw="b-cats" data-source="categories"></div></div>
+  <div class="blk"><h3 id="t-stores-h">كل الستورز</h3><div class="scr"><table data-source="stores" data-row-key="Store"><thead><tr><th data-field="Store" data-f="c">الستور</th><th data-field="Store name" data-f="w">المكان</th><th data-field="Missing Qty">ناقص</th><th data-field="Missing Value">قيمة الناقص</th><th data-field="Missing % of units sent" data-f="p">النسبة</th><th data-field="Units sent">المبعوت</th><th data-field="Excess Qty">زيادة</th><th data-field="Excess Value">قيمة الزيادة</th><th data-field="Damaged Qty">تالف</th><th data-field="Damaged Value">قيمة التالف</th><th data-field="Top category (missing value)">أعلى قسم</th><th data-field="Main WH source" data-f="c">المخزن</th></tr></thead><tbody data-draw="t-stores"></tbody></table></div></div>
+  <div class="blk"><h3 id="t-cats-h">كل الأقسام</h3><div class="scr"><table data-source="categories" data-row-key="Category"><thead><tr><th data-field="Category">القسم</th><th data-field="Missing Qty">ناقص</th><th data-field="Missing Value">قيمة الناقص</th><th data-field="Barcodes missing">باركودات</th><th data-field="Stores affected">ستورز</th><th data-field="Excess Qty">زيادة</th><th data-field="Excess Value">قيمة الزيادة</th><th data-field="Damaged Qty">تالف</th><th data-field="Damaged Value">قيمة التالف</th><th data-field="WH Facility" data-f="w">المخازن</th></tr></thead><tbody data-draw="t-cats"></tbody></table></div></div>
+</section>
+
+<section id="top20" hidden>
+  <h2 id="top20-h"><span data-draw="r-done" data-source="progress" data-field="checked" data-row="0">—</span> من <span data-draw="r-all" data-source="progress" data-field="barcodes" data-row="0">—</span> باركود اتسجل لهم نتيجة بحث</h2>
+  <div class="blk" id="results" data-embeddable><h3>نتيجة البحث لكل سطر (توت وستور)</h3><p class="mut h3sub">متقسمة من الأعمدة اللي بتتملي بالإيد في الشيت</p><div class="bars dash-skeleton" data-draw="b-res" data-source="results"></div></div>
+  <div class="blk"><h3 id="t-top-h">تتبع أغلى 20 باركود من البيك للستور</h3><div class="scr"><table data-source="trace" data-row-key="id"><thead><tr><th data-field="rank">#</th><th data-field="item" data-f="w">الصنف</th><th data-field="barcode" data-f="c">الباركود</th><th data-field="store" data-f="c">الستور</th><th data-field="qty">ناقص</th><th data-field="result" data-f="r">النتيجة</th><th data-field="name" data-f="w">الاسم</th><th data-field="role">الدور</th><th data-field="user" data-f="c">اليوزر</th><th data-field="tote" data-f="c">التوت</th><th data-field="location" data-f="w">اللوكيشن</th><th data-field="action" data-f="w">المكتوب في الشيت</th></tr></thead><tbody data-draw="t-top"></tbody></table></div></div>
+</section>
+
+<section id="people" hidden>
+  <h2 id="people-h">أعلى 5 بيكرز عليهم <span data-draw="w-share" data-source="topshare" data-field="share" data-row="1">—</span> من قيمة الناقص</h2>
+  <p class="mut blk">الاسم معناه آخر حد اتسجل عليه الصنف، مش دليل إنه السبب. الأسامي والحالة من شيت حضور CAIID01.</p>
+  <div class="two">
+    <div id="pickers" data-embeddable><h3>أعلى 10 بيكرز</h3><p class="mut h3sub">تحت القيمة: عدد القطع</p><div class="bars dash-skeleton" data-draw="b-pick" data-source="workers"></div></div>
+    <div id="sorters" data-embeddable><h3>أعلى 10 سورترز</h3><p class="mut h3sub">تحت القيمة: عدد القطع</p><div class="bars dash-skeleton" data-draw="b-sort" data-source="workers"></div></div>
+  </div>
+  <div class="blk"><h3 id="t-rev-h">يوزرات محتاجة مراجعة</h3><p class="mut h3sub">عليها ناقص، وصاحبها Inactive في شيت الحضور أو مش موجود فيه</p><div class="scr"><table data-source="workers" data-row-key="id"><thead><tr><th data-field="user" data-f="c">اليوزر</th><th data-field="name" data-f="w">الاسم</th><th data-field="role">الدور</th><th data-field="value">قيمة الناقص</th><th data-field="status" data-f="s">الحالة</th></tr></thead><tbody data-draw="t-rev"></tbody></table></div></div>
+  <div class="blk"><h3 id="t-work-h">كل البيكرز والسورترز</h3><div class="scr"><table data-source="workers" data-row-key="id"><thead><tr><th data-field="name" data-f="w">الاسم</th><th data-field="user" data-f="c">اليوزر</th><th data-field="role">الدور</th><th data-field="type" data-f="c">نوع البيك</th><th data-field="units">قطع</th><th data-field="value">القيمة</th><th data-field="lines">سطور</th><th data-field="totes">توتات</th><th data-field="team" data-f="c">التيم</th><th data-field="shift" data-f="c">الشيفت</th><th data-field="status" data-f="s">الحالة</th></tr></thead><tbody data-draw="t-work"></tbody></table></div></div>
+</section>
+
+<section id="persons" hidden>
+  <h2 id="persons-h"><span data-draw="n-people" data-source="persontotal" data-field="people" data-row="0">—</span> بيكر وسورتر عليهم ناقص، منهم <span data-draw="n-items" data-source="persontotal" data-field="detailed" data-row="0">—</span> ليهم أصناف في أغلى 20 باركود</h2>
+  <p class="mut blk">تفاصيل الأصناف موجودة في الشيت لأغلى 20 باركود بس، والباقي إجماليات. الاسم معناه آخر حد اتسجل عليه الصنف، مش دليل إنه السبب.</p>
+  <div class="flt">
+    <select id="f-role" class="dash-select" aria-label="الدور"><option value="">بيكرز وسورترز</option><option value="بيكر">بيكرز بس</option><option value="سورتر">سورترز بس</option></select>
+    <select id="f-shift" class="dash-select" aria-label="الشيفت" data-draw="f-shift" data-source="shifts"></select>
+    <input id="f-name" type="search" placeholder="دور باسم أو يوزر" aria-label="بحث في الأفراد">
+  </div>
+  <div class="ppl" data-draw="cards" data-source="persons"></div>
+</section>
+
+<section id="shifts" hidden>
+  <h2 id="shifts-h">أعلى شيفت في قيمة الناقص: <span data-draw="sh-top" data-source="shifts" data-field="shift" data-row="0">—</span>، بـ<span data-draw="sh-share" data-source="shifts" data-field="share" data-row="0">—</span> من الناقص اللي ليه اسم</h2>
+  <p class="mut blk">الشيفت هو المتسجل للشخص في شيت الحضور، مش ساعة البيك نفسها. والحساب على البيكرز والسورترز المكتوبين بالاسم في الشيت بس.</p>
+  <div class="two">
+    <div id="shift-value" data-embeddable><h3>قيمة الناقص حسب الشيفت</h3><p class="mut h3sub">تحت القيمة: عدد القطع</p><div class="bars dash-skeleton" data-draw="b-shift" data-source="shifts"></div></div>
+    <div id="shift-avg" data-embeddable><h3>متوسط الناقص على الشخص</h3><p class="mut h3sub">القيمة على عدد اللي عليهم ناقص في الشيفت</p><div class="bars dash-skeleton" data-draw="b-shavg" data-source="shifts"></div></div>
+  </div>
+  <div class="blk"><h3 id="t-shift-h">تفاصيل الشيفتات</h3><div class="scr"><table data-source="shifts" data-row-key="shift"><thead><tr><th data-field="shift">الشيفت</th><th data-field="pickers">بيكرز</th><th data-field="picker_value">قيمة البيكرز</th><th data-field="sorters">سورترز</th><th data-field="sorter_value">قيمة السورترز</th><th data-field="units">قطع</th><th data-field="value">القيمة</th></tr></thead><tbody data-draw="t-shift"></tbody></table></div></div>
+  <div class="two" data-draw="shift-tops" data-source="persons"></div>
+</section>
+
+<section id="qc" hidden>
+  <h2 id="qc-h"><span data-draw="q-units" data-source="qctotal" data-field="units" data-row="0">—</span> قطعة ناقصة من توتات عدت على الـQC، بقيمة <span data-draw="q-value" data-source="qctotal" data-field="value" data-row="0">—</span></h2>
+  <div class="two">
+    <div id="qc-find" data-embeddable><h3>الـQC قال إيه على التوتات دي</h3><p class="mut h3sub">قيمة الناقص، وتحتها عدد السطور</p><div class="bars dash-skeleton" data-draw="b-find" data-source="qcfind"></div></div>
+    <div id="qc-users" data-embeddable><h3>حسب اللي عمل الـQC</h3><p class="mut h3sub">قيمة الناقص، وتحتها عدد السطور</p><div class="bars dash-skeleton" data-draw="b-qcu" data-source="qcusers"></div></div>
+  </div>
+  <div class="blk"><h3 id="t-totes-h">توتات ضاعت بالكامل</h3><div class="scr"><table data-source="totes" data-row-key="Tote (container)"><thead><tr><th data-field="Tote (container)" data-f="c">التوت</th><th data-field="Store" data-f="c">الستور</th><th data-field="WH Facility" data-f="c">المخزن</th><th data-field="Units missing">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="Misroute check">فحص التوجيه</th><th data-field="Excess of the same items found at (store, matched items, units)" data-f="w">نفس الأصناف ظهرت في</th><th data-field="Trip no." data-f="c">الرحلة</th></tr></thead><tbody data-draw="t-totes"></tbody></table></div></div>
+  <div class="blk"><h3 id="t-h-h">ناقص من الـH cage</h3><div class="scr"><table data-source="hcage" data-row-key="Barcode,Tote (container)"><thead><tr><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Store" data-f="c">الستور</th><th data-field="Missing qty">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="Picking location" data-f="c">اللوكيشن</th><th data-field="Tote (container)" data-f="c">التوت</th><th data-field="Picker" data-f="c">البيكر</th><th data-field="Seal no. 1" data-f="c">السيل</th><th data-field="Tote pick start" data-f="c">بداية البيك</th><th data-field="Tote pick end" data-f="c">نهاية البيك</th></tr></thead><tbody data-draw="t-h"></tbody></table></div></div>
+  <div class="blk"><h3 id="t-qc-h">كل سطور الناقص بعد الـQC</h3><div class="scr"><table data-source="qcdone" data-row-key="Tote (sent to store),Barcode"><thead><tr><th data-field="Store" data-f="c">الستور</th><th data-field="Tote (sent to store)" data-f="c">التوت</th><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Category">القسم</th><th data-field="Qty sent">مبعوت</th><th data-field="Missing qty">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="QC job no." data-f="c">رقم الـQC</th><th data-field="Barcode in QC job?">موجود في الـQC</th><th data-field="Finding" data-f="w">النتيجة</th></tr></thead><tbody data-draw="t-qc"></tbody></table></div></div>
+</section>
+
+<section id="swaps" hidden>
+  <h2 id="swaps-h"><span data-draw="x-n" data-source="swaptotal" data-field="barcodes" data-row="0">—</span> باركود ناقص في ستور وزيادة في ستور تاني</h2>
+  <p class="mut blk">غالبًا غلط سورتيشن. الأرقام بالباركود، فمش كل قطعة زيادة هي نفس القطعة الناقصة.</p>
+  <div class="blk"><h3 id="t-swap-h">الباركودات المتبدلة</h3><div class="scr"><table data-source="swapsrc" data-row-key="Barcode"><thead><tr><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Category">القسم</th><th data-field="Missing Qty">ناقص</th><th data-field="Excess Qty (other stores)">زيادة</th><th data-field="Missing Value">قيمة الناقص</th><th data-field="Stores where missing (qty)" data-f="w">ناقص في</th><th data-field="Stores where excess (qty)" data-f="w">زيادة في</th><th data-field="WH Facility" data-f="c">المخزن</th></tr></thead><tbody data-draw="t-swap"></tbody></table></div></div>
+  <div class="blk"><h3 id="t-dam-h">أعلى 40 باركود تالف</h3><div class="scr"><table data-source="damage" data-row-key="Barcode"><thead><tr><th data-field="#">#</th><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Category">القسم</th><th data-field="Damaged Qty">تالف</th><th data-field="Damaged Value">القيمة</th><th data-field="Stores where damaged (qty)" data-f="w">الستورز</th><th data-field="WH Facility" data-f="c">المخزن</th></tr></thead><tbody data-draw="t-dam"></tbody></table></div></div>
+</section>
+
+<section id="all" hidden>
+  <h2 id="all-h">كل الباركودات الناقصة</h2>
+  <input id="find" type="search" placeholder="دور بباركود أو قسم أو ستور" aria-label="بحث في الباركودات">
+  <div class="blk scr"><table data-source="barcodes" data-row-key="Barcode"><thead><tr><th data-field="#">#</th><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Category">القسم</th><th data-field="Missing Qty">ناقص</th><th data-field="Missing Value">القيمة</th><th data-field="Unit Cost">تكلفة القطعة</th><th data-field="Stores where missing (qty)" data-f="w">ناقص في</th><th data-field="Stores where excess (qty)" data-f="w">زيادة في</th><th data-field="Damaged Qty">تالف</th><th data-field="WH Facility" data-f="c">المخزن</th></tr></thead><tbody data-draw="t-all"></tbody></table></div>
+  <div class="blk"><h3 id="t-logic-h">قايمة الـQC لآخر 7 أيام</h3><p class="mut h3sub">أعلى 20 بيكر، ومعاهم <span data-draw="l-sku" data-source="logicinfo" data-field="skus" data-row="0">—</span> صنف عالي القيمة في الشيت. أعلى الستورز: <span data-draw="l-stores" data-source="logicinfo" data-field="stores" data-row="0">—</span></p><div class="scr"><table data-source="logicpeople" data-row-key="user"><thead><tr><th data-field="order">#</th><th data-field="user" data-f="c">اليوزر</th><th data-field="name" data-f="w">الاسم</th><th data-field="team" data-f="c">التيم</th><th data-field="shift" data-f="c">الشيفت</th><th data-field="status" data-f="s">الحالة</th></tr></thead><tbody data-draw="t-logic"></tbody></table></div></div>
+</section>
+
+<div class="foot"><button type="button" data-step="-1">السابق</button><button type="button" data-step="1">التالي</button></div>
+</div>
+<script src="d3.min.js"></script>
+<script src="config.js"></script>
+<script src="dash.js"></script>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+</body>
+</html>
