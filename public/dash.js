@@ -23,16 +23,35 @@ const dash = (() => {
     const url = window.RCA_API || store.get(URL_), key = store.get(KEY);
     if (!url || !key) return ask();
     if (busy) return;
-    busy = true; $('login').hidden = true; $('app').hidden = false; say('بيقرا الشيت...'); all();
+    busy = true; $('login').hidden = true; $('app').hidden = false; all();
+    const t0 = Date.now(), sec = () => Math.round((Date.now() - t0) / 1000);
+    let step = 'بيقرا الشيت';
+    const tick = setInterval(() => say(step + '... ' + sec() + ' ثانية'), 1000); say(step + '...');
+    const ask_ = async (part) => {
+      const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 330000);
+      let text, res;
+      try { res = await fetch(url, { method: 'POST', body: JSON.stringify({ key, part }), signal: stop.signal }); text = await res.text(); }
+      catch (e) { throw new Error(e.name === 'AbortError' ? 'السكريبت أخد أكتر من 5 دقايق' : 'الاتصال بالسكريبت فشل: ' + e.message); }
+      finally { clearTimeout(limit); }
+      try { return JSON.parse(text); } catch { const doc = new DOMParser().parseFromString(text, 'text/html'); throw new Error('السكريبت رجّع صفحة بدل الأرقام (' + res.status + '): ' + (doc.body?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160)); }
+    };
+    const need = (j) => { if (!j.ok) throw Object.assign(new Error(j.error || 'رد من غير سبب'), { key: j.error === 'key' }); return j.data; };
+    let warn = '';
     try {
-      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ key }) }), j = await res.json();
-      if (!j.ok) { if (j.error === 'key') { raw = null; state = 'loading'; cache = {}; store.set(KEY, ''); ask('المفتاح غلط'); return; } throw new Error(j.error); }
-      raw = j.data; state = 'ok'; cache = {}; all(); say('آخر قراية ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }));
+      const main = need(await ask_('main'));
+      raw = { ...(raw || {}), ...main }; state = 'ok'; cache = {}; all();
+      if (!main.cpo && !main.warn) { step = 'الأرقام الأساسية ظهرت، وبيقرا بيانات 3 أيام'; try { Object.assign(raw, need(await ask_('days'))); } catch (e) { warn = e.message; } }
+      if (raw.warn) { warn = raw.warn[0]?.[0] || ''; delete raw.warn; }
+      cache = {}; all();
+      const bad = Object.keys(loaders).map((id) => [id, data(id)]).filter(([, r]) => r.status === 'error').map(([id, r]) => id + ': ' + r.message);
+      clearInterval(tick);
+      say('آخر قراية ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + (warn ? '. بيانات 3 أيام محمّلتش: ' + warn : '') + (bad.length ? '. مشكلة في: ' + bad.join('، ') : ''));
     } catch (e) {
-      console.error(e);
+      console.error(e); clearInterval(tick);
+      if (e.key) { raw = null; state = 'loading'; cache = {}; store.set(KEY, ''); ask('المفتاح غلط. اتأكد إنه KEY مش WRITE_KEY، ومن غير مسافات'); return; }
       if (!raw) { state = 'error'; cache = {}; all(); }
-      say(raw ? 'التحديث فشل، والأرقام دي من آخر قراية' : 'معرفش يقرا الشيت. راجع رابط الـ Web app وجرب تاني');
-    } finally { busy = false; }
+      say((raw ? 'التحديث فشل، والأرقام دي من آخر قراية. ' : 'الأرقام محمّلتش. ') + e.message);
+    } finally { clearInterval(tick); busy = false; }
   }
   addEventListener('DOMContentLoaded', () => {
     $('login').addEventListener('submit', (e) => { e.preventDefault(); const u = $('api').value.trim(); if (!window.RCA_API && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { $('login-err').textContent = 'الرابط لازم يبدأ بـ https://script.google.com وينتهي بـ /exec'; return; } store.set(URL_, u); store.set(KEY, $('key').value.trim()); $('key').value = ''; load(); });

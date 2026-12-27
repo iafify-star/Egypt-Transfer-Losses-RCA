@@ -59,7 +59,8 @@ function doPost(e) {
     }
     if (!p.getProperty('KEY') || String(b.key || '') !== p.getProperty('KEY')) return out_({ ok: false, error: 'key' });
     const books = {}, data = {}, open = (id) => (books[id] = books[id] || SpreadsheetApp.openById(id));
-    for (const id in RANGES) {
+    // part: main = أرقام اليوم، days = بيانات 3 أيام، ومن غيرها الاتنين مع بعض
+    if (b.part !== 'days') for (const id in RANGES) {
       const [book, tab, row, col, last, width] = RANGES[id];
       const sheet = open(book).getSheetByName(tab);
       if (!sheet) throw new Error('التاب مش موجود: ' + tab);
@@ -70,7 +71,7 @@ function doPost(e) {
       data[id] = v;
     }
     // الجزء بتاع 3 أيام لوحده: لو وقع، باقي الموقع يفضل شغال
-    try { Object.assign(data, days_(open, p.getProperty('STORE'))); } catch (err) { data.warn = [[String(err.message || err)]]; }
+    if (b.part !== 'main') try { Object.assign(data, days_(open, p.getProperty('STORE'))); } catch (err) { data.warn = [[String(err.message || err)]]; }
     return out_({ ok: true, data });
   } catch (err) {
     return out_({ ok: false, error: String(err.message || err) });
