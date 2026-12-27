@@ -117,7 +117,7 @@ dash.draw('cards', (el) => {
   el.replaceChildren(...rows.map((p) => {
     const box = nd('details'), s = nd('summary'), nm = nd('div', 'nm', p.name), inn = nd('div', 'in');
     box.open = opened.has(p.id); box.ontoggle = () => box.open ? opened.add(p.id) : opened.delete(p.id);
-    nm.append(nd('small', '', p.user));
+    nm.append(' ', nd('small', '', p.user));
     s.append(nm, nd('div', 'vl', F0(p.value)), nd('div', 'mut', [p.role, p.shift, p.team].filter(Boolean).join('، ')), nd('div', 'mut', F0(p.units) + ' قطعة في ' + F0(p.totes) + ' توت'));
     if (p.flags) { const f = nd('div', 'fl', p.flags); f.style.gridColumn = '1 / -1'; s.append(f); }
     if (p.items.length) {

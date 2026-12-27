@@ -73,6 +73,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
 .tl td.c{direction:ltr;text-align:right;white-space:nowrap}
 .tl td.w{min-width:14em}
 .tl td.bad{color:var(--color-bad);font-weight:600}
+.tl td.warn{color:light-dark(#8a5a00,#f0b95a);font-weight:600}
 .tl td.ok{color:var(--color-ok);font-weight:600}
 .tl .foot{display:flex;justify-content:space-between;gap:1em;margin-top:1.5em}
 .tl .flt{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:1em}.tl .flt input{margin:0;flex:1 1 14em}.tl select{font:inherit;min-height:2.75em;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
@@ -108,6 +109,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
   <button type="button" role="tab" data-go="top20" aria-selected="false">أغلى 20 باركود</button>
   <button type="button" role="tab" data-go="people" aria-selected="false">البيكرز والسورترز</button>
   <button type="button" role="tab" data-go="persons" aria-selected="false">مشاكل كل واحد</button>
+  <button type="button" role="tab" data-go="rating" aria-selected="false">تقييم 3 أيام</button>
   <button type="button" role="tab" data-go="shifts" aria-selected="false">الشيفتات</button>
   <button type="button" role="tab" data-go="qc" aria-selected="false">الـQC والتوتات</button>
   <button type="button" role="tab" data-go="swaps" aria-selected="false">تبديل وتالف</button>
@@ -191,6 +193,25 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
   <div class="ppl" data-draw="cards" data-source="persons"></div>
 </section>
 
+<section id="rating" hidden>
+  <h2 id="rating-h"><span data-draw="g-bad">—</span> محتاجين متابعة أو ضعيف، من <span data-draw="g-all">—</span> اتقيّموا</h2>
+  <p class="mut blk">التقييم = القطع الناقصة ÷ القطع اللي اشتغلها، مقارنة بمتوسط زمايله في نفس الدور. ممتاز: نص المتوسط أو أقل. كويس: لحد المتوسط. محتاج متابعة: لحد ضعف المتوسط. ضعيف: أكتر من الضعف. أقل من 300 قطعة: من غير تقييم.<br>أيام البيك: <span data-draw="g-pd">—</span>. أيام السورتيشن: <span data-draw="g-sd">—</span>.</p>
+  <div class="two">
+    <div><h3>البيكرز (ملتي ستور)</h3><p class="mut h3sub">من Minutes، ومتوسط النقص <span data-draw="g-pavg">—</span></p><div class="bars" data-draw="g-pick"></div></div>
+    <div><h3>السورترز (CAIID01)</h3><p class="mut h3sub">التوتات اللي سورتر واحد بس اشتغل فيها، ومتوسط النقص <span data-draw="g-savg">—</span></p><div class="bars" data-draw="g-sort"></div></div>
+  </div>
+  <div class="flt">
+    <select id="r-role" aria-label="الدور"><option value="">بيكرز وسورترز</option><option value="بيكر">بيكرز بس</option><option value="سورتر">سورترز بس</option></select>
+    <select id="r-grade" aria-label="التقييم"><option value="">كل التقييمات</option><option>ضعيف</option><option>محتاج متابعة</option><option>كويس</option><option>ممتاز</option><option>شغل قليل</option></select>
+    <select id="r-shift" aria-label="الشيفت" data-draw="r-shift"></select>
+    <input id="r-name" type="search" placeholder="دور باسم أو يوزر" aria-label="بحث في التقييم">
+  </div>
+  <div class="scr"><table><thead><tr><th data-field="name" data-f="w">الاسم</th><th data-field="user" data-f="c">اليوزر</th><th data-field="role">الدور</th><th data-field="shift" data-f="c">الشيفت</th><th data-field="days">أيام</th><th data-field="handled">قطع اشتغلها</th><th data-field="missing">ناقص</th><th data-field="rate" data-f="p">النسبة</th><th data-field="grade" data-f="g">التقييم</th><th data-field="trend" data-f="w">يوم بيوم</th></tr></thead><tbody data-draw="t-rate"></tbody></table></div>
+  <div class="blk"></div>
+  <h3>الناقص في شيت Daily CPO لآخر 3 أيام</h3><p class="mut h3sub">أرقام الشيت ده مش بتطابق شيت الـRCA لنفس اليوم، لأن كل واحد بيحسب بطريقته</p>
+  <div class="scr"><table><thead><tr><th data-field="date" data-f="c">اليوم</th><th data-field="units">قطع</th><th data-field="value">القيمة</th><th data-field="totes">توتات</th><th data-field="store" data-f="c">أعلى ستور</th><th data-field="category">أعلى قسم</th></tr></thead><tbody data-draw="t-cpo"></tbody></table></div>
+</section>
+
 <section id="shifts" hidden>
   <h2 id="shifts-h">أعلى شيفت في قيمة الناقص: <span data-draw="sh-top" data-source="shifts" data-field="shift" data-row="0">—</span>، بـ<span data-draw="sh-share" data-source="shifts" data-field="share" data-row="0">—</span> من الناقص اللي ليه اسم</h2>
   <p class="mut blk">الشيفت هو المتسجل للشخص في شيت الحضور، مش ساعة البيك نفسها. والحساب على البيكرز والسورترز المكتوبين بالاسم في الشيت بس.</p>
@@ -209,6 +230,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
     <div id="qc-users" data-embeddable><h3>حسب اللي عمل الـQC</h3><p class="mut h3sub">قيمة الناقص، وتحتها عدد السطور</p><div class="bars dash-skeleton" data-draw="b-qcu" data-source="qcusers"></div></div>
   </div>
   <div class="blk"><h3 id="t-totes-h">توتات ضاعت بالكامل</h3><div class="scr"><table data-source="totes" data-row-key="Tote (container)"><thead><tr><th data-field="Tote (container)" data-f="c">التوت</th><th data-field="Store" data-f="c">الستور</th><th data-field="WH Facility" data-f="c">المخزن</th><th data-field="Units missing">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="Misroute check">فحص التوجيه</th><th data-field="Excess of the same items found at (store, matched items, units)" data-f="w">نفس الأصناف ظهرت في</th><th data-field="Trip no." data-f="c">الرحلة</th></tr></thead><tbody data-draw="t-totes"></tbody></table></div></div>
+  <div class="blk"><h3>مين اشتغل في التوتات دي</h3><p class="mut h3sub">من Minutes. "غير الناقص" معناه أصناف تانية كانت في نفس التوت واتستلمت</p><div class="scr"><table><thead><tr><th data-field="tote" data-f="c">التوت</th><th data-field="pickers" data-f="w">البيكرز</th><th data-field="sorters" data-f="w">السورترز</th><th data-field="qty">كان فيه</th><th data-field="missing">ناقص</th><th data-field="other">غير الناقص</th><th data-field="received">التوت وصل الستور؟</th><th data-field="picked_at" data-f="c">وقت البيك</th><th data-field="job" data-f="c">بيك جوب</th></tr></thead><tbody data-draw="t-who"></tbody></table></div></div>
   <div class="blk"><h3 id="t-h-h">ناقص من الـH cage</h3><div class="scr"><table data-source="hcage" data-row-key="Barcode,Tote (container)"><thead><tr><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Store" data-f="c">الستور</th><th data-field="Missing qty">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="Picking location" data-f="c">اللوكيشن</th><th data-field="Tote (container)" data-f="c">التوت</th><th data-field="Picker" data-f="c">البيكر</th><th data-field="Seal no. 1" data-f="c">السيل</th><th data-field="Tote pick start" data-f="c">بداية البيك</th><th data-field="Tote pick end" data-f="c">نهاية البيك</th></tr></thead><tbody data-draw="t-h"></tbody></table></div></div>
   <div class="blk"><h3 id="t-qc-h">كل سطور الناقص بعد الـQC</h3><div class="scr"><table data-source="qcdone" data-row-key="Tote (sent to store),Barcode"><thead><tr><th data-field="Store" data-f="c">الستور</th><th data-field="Tote (sent to store)" data-f="c">التوت</th><th data-field="Barcode" data-f="c">الباركود</th><th data-field="Category">القسم</th><th data-field="Qty sent">مبعوت</th><th data-field="Missing qty">ناقص</th><th data-field="Missing value">القيمة</th><th data-field="QC job no." data-f="c">رقم الـQC</th><th data-field="Barcode in QC job?">موجود في الـQC</th><th data-field="Finding" data-f="w">النتيجة</th></tr></thead><tbody data-draw="t-qc"></tbody></table></div></div>
 </section>
@@ -234,5 +256,6 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
 <script src="dash.js"></script>
 <script src="data.js"></script>
 <script src="draw.js"></script>
+<script src="days.js"></script>
 </body>
 </html>
