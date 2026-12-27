@@ -40,12 +40,12 @@ const dash = (() => {
     try {
       const main = need(await ask_('main'));
       raw = { ...(raw || {}), ...main }; state = 'ok'; cache = {}; all();
-      if (!main.cpo && !main.warn) { step = 'الأرقام الأساسية ظهرت، وبيقرا بيانات 3 أيام'; try { Object.assign(raw, need(await ask_('days'))); } catch (e) { warn = e.message; } }
+      if (!main.cpo && !main.warn) { step = 'الأرقام الأساسية ظهرت، وبيقرا بيانات آخر يومين'; try { Object.assign(raw, need(await ask_('days'))); } catch (e) { warn = e.message; } }
       if (raw.warn) { warn = raw.warn[0]?.[0] || ''; delete raw.warn; }
       cache = {}; all();
       const bad = Object.keys(loaders).map((id) => [id, data(id)]).filter(([, r]) => r.status === 'error').map(([id, r]) => id + ': ' + r.message);
       clearInterval(tick);
-      say('آخر قراية ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + (warn ? '. بيانات 3 أيام محمّلتش: ' + warn : '') + (bad.length ? '. مشكلة في: ' + bad.join('، ') : ''));
+      say('آخر قراية ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + (warn ? '. بيانات آخر يومين محمّلتش: ' + warn : '') + (bad.length ? '. مشكلة في: ' + bad.join('، ') : ''));
     } catch (e) {
       console.error(e); clearInterval(tick);
       if (e.key) { raw = null; state = 'loading'; cache = {}; store.set(KEY, ''); ask('المفتاح غلط. اتأكد إنه KEY مش WRITE_KEY، ومن غير مسافات'); return; }

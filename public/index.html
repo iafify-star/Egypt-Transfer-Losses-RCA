@@ -109,7 +109,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
   <button type="button" role="tab" data-go="top20" aria-selected="false">أغلى 20 باركود</button>
   <button type="button" role="tab" data-go="people" aria-selected="false">البيكرز والسورترز</button>
   <button type="button" role="tab" data-go="persons" aria-selected="false">مشاكل كل واحد</button>
-  <button type="button" role="tab" data-go="rating" aria-selected="false">تقييم 3 أيام</button>
+  <button type="button" role="tab" data-go="rating" aria-selected="false">تقييم آخر يومين</button>
   <button type="button" role="tab" data-go="shifts" aria-selected="false">الشيفتات</button>
   <button type="button" role="tab" data-go="qc" aria-selected="false">الـQC والتوتات</button>
   <button type="button" role="tab" data-go="swaps" aria-selected="false">تبديل وتالف</button>
@@ -196,6 +196,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
 <section id="rating" hidden>
   <h2 id="rating-h"><span data-draw="g-bad">—</span> محتاجين متابعة أو ضعيف، من <span data-draw="g-all">—</span> اتقيّموا</h2>
   <p class="mut blk">التقييم = القطع الناقصة ÷ القطع اللي اشتغلها، مقارنة بمتوسط زمايله في نفس الدور. ممتاز: نص المتوسط أو أقل. كويس: لحد المتوسط. محتاج متابعة: لحد ضعف المتوسط. ضعيف: أكتر من الضعف. أقل من 300 قطعة: من غير تقييم.<br>أيام البيك: <span data-draw="g-pd">—</span>. أيام السورتيشن: <span data-draw="g-sd">—</span>.</p>
+  <div class="flt"><select id="r-day" aria-label="اليوم" data-draw="r-day"></select></div>
   <div class="two">
     <div><h3>البيكرز (ملتي ستور)</h3><p class="mut h3sub">من Minutes، ومتوسط النقص <span data-draw="g-pavg">—</span></p><div class="bars" data-draw="g-pick"></div></div>
     <div><h3>السورترز (CAIID01)</h3><p class="mut h3sub">التوتات اللي سورتر واحد بس اشتغل فيها، ومتوسط النقص <span data-draw="g-savg">—</span></p><div class="bars" data-draw="g-sort"></div></div>
@@ -208,7 +209,7 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
   </div>
   <div class="scr"><table><thead><tr><th data-field="name" data-f="w">الاسم</th><th data-field="user" data-f="c">اليوزر</th><th data-field="role">الدور</th><th data-field="shift" data-f="c">الشيفت</th><th data-field="days">أيام</th><th data-field="handled">قطع اشتغلها</th><th data-field="missing">ناقص</th><th data-field="rate" data-f="p">النسبة</th><th data-field="grade" data-f="g">التقييم</th><th data-field="trend" data-f="w">يوم بيوم</th></tr></thead><tbody data-draw="t-rate"></tbody></table></div>
   <div class="blk"></div>
-  <h3>الناقص في شيت Daily CPO لآخر 3 أيام</h3><p class="mut h3sub">أرقام الشيت ده مش بتطابق شيت الـRCA لنفس اليوم، لأن كل واحد بيحسب بطريقته</p>
+  <h3>الناقص في شيت Daily CPO</h3><p class="mut h3sub">أرقام الشيت ده مش بتطابق شيت الـRCA لنفس اليوم، لأن كل واحد بيحسب بطريقته</p>
   <div class="scr"><table><thead><tr><th data-field="date" data-f="c">اليوم</th><th data-field="units">قطع</th><th data-field="value">القيمة</th><th data-field="totes">توتات</th><th data-field="store" data-f="c">أعلى ستور</th><th data-field="category">أعلى قسم</th></tr></thead><tbody data-draw="t-cpo"></tbody></table></div>
 </section>
 
@@ -251,11 +252,11 @@ body{margin:0 auto;max-width:1400px;padding:clamp(16px,2.5vw,36px);background:va
 
 <div class="foot"><button type="button" data-step="-1">السابق</button><button type="button" data-step="1">التالي</button></div>
 </div>
-<script src="d3.min.js?v=2"></script>
-<script src="config.js?v=2"></script>
-<script src="dash.js?v=2"></script>
-<script src="data.js?v=2"></script>
-<script src="draw.js?v=2"></script>
-<script src="days.js?v=2"></script>
+<script src="d3.min.js?v=3"></script>
+<script src="config.js?v=3"></script>
+<script src="dash.js?v=3"></script>
+<script src="data.js?v=3"></script>
+<script src="draw.js?v=3"></script>
+<script src="days.js?v=3"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ function doPost(e) {
     }
     if (!p.getProperty('KEY') || String(b.key || '') !== p.getProperty('KEY')) return out_({ ok: false, error: 'key' });
     const books = {}, data = {}, open = (id) => (books[id] = books[id] || SpreadsheetApp.openById(id));
-    // part: main = أرقام اليوم، days = بيانات 3 أيام، ومن غيرها الاتنين مع بعض
+    // part: main = أرقام اليوم، days = بيانات آخر يومين، ومن غيرها الاتنين مع بعض
     if (b.part !== 'days') for (const id in RANGES) {
       const [book, tab, row, col, last, width] = RANGES[id];
       const sheet = open(book).getSheetByName(tab);
@@ -70,7 +70,7 @@ function doPost(e) {
       while (v.length && v[v.length - 1].every((x) => x === '')) v.pop();
       data[id] = v;
     }
-    // الجزء بتاع 3 أيام لوحده: لو وقع، باقي الموقع يفضل شغال
+    // الجزء بتاع آخر يومين لوحده: لو وقع، باقي الموقع يفضل شغال
     if (b.part !== 'main') try { Object.assign(data, days_(open, p.getProperty('STORE'))); } catch (err) { data.warn = [[String(err.message || err)]]; }
     return out_({ ok: true, data });
   } catch (err) {
@@ -81,12 +81,20 @@ function doPost(e) {
 const iso_ = (d) => d instanceof Date ? Utilities.formatDate(d, 'Africa/Cairo', 'yyyy-MM-dd') : String(d).replace(/^(\d+)\/(\d+)\/(\d{4}).*$/, (_, m, day, y) => y + '-' + m.padStart(2, '0') + '-' + day.padStart(2, '0'));
 const before_ = (day) => new Date(Date.parse(day + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
 
-/** آخر 3 أيام في تاب Missing، وسورتيشن اليوم اللي قبل كل يوم فيهم، والبيك اللي جه من Minutes. */
+const DAYS = 2; // عدد الأيام اللي بتتقري من Daily CPO والتقييم
+
+/** آخر سطر مليان في تاب Missing، من غير ما نقرا الـ 139 ألف سطر: كل خطوة بتقسم المسافة نصين. */
+function lastRow_(sheet) {
+  let lo = 1, hi = sheet.getLastRow();
+  while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (sheet.getRange(mid, 3).getValue() !== '') lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+/** آخر يومين في تاب Missing، وسورتيشن اليوم اللي قبل كل يوم فيهم، والبيك اللي جه من Minutes. */
 function days_(open, store) {
-  const ms = open(CPO).getSheetByName('Missing'), dates = ms.getRange(1, 3, ms.getLastRow(), 1).getValues();
-  let end = dates.length; while (end > 1 && dates[end - 1][0] === '') end--;
-  const from = Math.max(2, end - 7000), raw = ms.getRange(from, 1, end - from + 1, 14).getValues().map((r) => { r[2] = iso_(r[2]); return r; });
-  const last = [...new Set(raw.map((r) => r[2]))].filter((d) => /^\d{4}-/.test(d)).sort().slice(-3), work = last.map(before_);
+  const ms = open(CPO).getSheetByName('Missing'), end = lastRow_(ms), from = Math.max(2, end - 1500 * DAYS);
+  const raw = ms.getRange(from, 1, end - from + 1, 12).getValues().map((r) => { r[2] = iso_(r[2]); return r; });
+  const last = [...new Set(raw.map((r) => r[2]))].filter((d) => /^\d{4}-/.test(d)).sort().slice(-DAYS), work = last.map(before_);
   const lines = raw.filter((r) => last.includes(r[2]) && +r[11] > 0), miss = {};
   for (const r of lines) { const m = (miss[r[1]] = miss[r[1]] || [0, 0]); m[0] += +r[11]; m[1] += +r[8] || 0; }
 
@@ -100,7 +108,7 @@ function days_(open, store) {
   for (const t in owner) if (miss[t]) { const ks = Object.keys(owner[t]), one = new Set(ks.map((k) => k.split('|')[1])).size === 1; if (one) { by[ks[0]][3] += miss[t][0]; by[ks[0]][4] += miss[t][1]; } else for (const k of ks) by[k][5] += miss[t][0]; }
 
   const st = store ? open(store) : null, all = (n, w) => { const s = st && st.getSheetByName(n); return s && s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, w).getValues().map((r) => { r[0] = iso_(r[0]); return r; }) : []; };
-  const P = all('Pickers', PICK_HEAD.length), pd = [...new Set(P.map((r) => r[0]))].filter((d) => d <= work[work.length - 1]).sort().slice(-3);
+  const P = all('Pickers', PICK_HEAD.length), pd = [...new Set(P.map((r) => r[0]))].filter((d) => d <= work[work.length - 1]).sort().slice(-DAYS);
   return {
     window: [['kind', 'days'], ['missing', last.join(' ')], ['sorters', work.join(' ')], ['pickers', pd.join(' ')]],
     cpo: [['date', 'tote', 'warehouse', 'store', 'category', 'barcode', 'units', 'value']].concat(lines.map((r) => [r[2], r[1], r[4], r[5], r[6], r[7], +r[11], Math.round((+r[8] || 0) * 100) / 100])),

@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Losses RCA: بيانات Minutes للموقع
 // @namespace    egypt-transfer-losses-rca
-// @version      1.0
-// @description  بيقرا البيك والتوتات الضايعة لآخر 4 أيام من Minutes ويبعتها للموقع. قراية بس من Minutes.
+// @version      1.1
+// @description  بيقرا البيك والتوتات الضايعة ليومين من Minutes ويبعتها للموقع. قراية بس من Minutes.
 // @match        https://minutes-central-warehouse.noon.team/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -19,7 +19,7 @@
   const day = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 
   async function collect() {
-    const days = [4, 3, 2, 1].map(day), pickers = [], totes = [];
+    const days = [3, 2].map(day), pickers = [], totes = [];
     for (const d of days) {
       const range = { dataDateFrom: d, dataDateTo: d };
       const jobs = await pages('picking-jobs-view', range), sorts = await pages('batch-sortation-view', { ...range, statusList: ['closed', 'in_progress'] }), final = await pages('final-totes-view', range);

@@ -9,7 +9,7 @@
 | الجزء | المصدر |
 |---|---|
 | أرقام اليوم | Egypt Transfer Losses RCA |
-| الناقص لآخر 3 أيام | [WH] Daily CPO EG، تاب Missing |
+| الناقص لآخر يومين | [WH] Daily CPO EG، تاب Missing |
 | تقييم السورترز | DASH BOARD STAGE، تاب Sort_Jobs، مع تاب Missing |
 | تقييم البيكرز ومين عمل التوتات الضايعة | Minutes، عن طريق `userscript/losses-minutes.user.js` |
 | الأسامي والشيفتات | Attendance – CAIID01 Warehouse |
