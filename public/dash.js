@@ -18,7 +18,7 @@ const dash = (() => {
   const run = (n) => { for (const el of document.querySelectorAll('[data-draw="' + n + '"]')) if (!el.closest('[hidden]')) try { draws[n](el); } catch (e) { console.error(n, e); } };
   const all = () => Object.keys(draws).forEach(run);
   const say = (t) => { $('note').textContent = t; };
-  const ask = (t) => { $('login').hidden = false; $('app').hidden = true; $('login-err').textContent = t || ''; $('api').value = store.get(URL_) || window.RCA_API || ''; $('api-row').hidden = !!window.RCA_API; };
+  const ask = (t) => { $('login').hidden = false; $('app').hidden = true; $('login-err').textContent = t || ''; $('api').value = window.RCA_API ? '' : store.get(URL_); $('api').disabled = $('api-row').hidden = !!window.RCA_API; };
   async function load() {
     const url = window.RCA_API || store.get(URL_), key = store.get(KEY);
     if (!url || !key) return ask();
@@ -54,7 +54,7 @@ const dash = (() => {
     } finally { clearInterval(tick); busy = false; }
   }
   addEventListener('DOMContentLoaded', () => {
-    $('login').addEventListener('submit', (e) => { e.preventDefault(); const u = $('api').value.trim(); if (!window.RCA_API && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { $('login-err').textContent = 'الرابط لازم يبدأ بـ https://script.google.com وينتهي بـ /exec'; return; } store.set(URL_, u); store.set(KEY, $('key').value.trim()); $('key').value = ''; load(); });
+    $('login').addEventListener('submit', (e) => { e.preventDefault(); const u = $('api').value.trim(); if (!window.RCA_API && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { $('login-err').textContent = 'الرابط لازم يبدأ بـ https://script.google.com وينتهي بـ /exec'; return; } if (!window.RCA_API) store.set(URL_, u); store.set(KEY, $('key').value.trim()); $('key').value = ''; load(); });
     $('reload').addEventListener('click', load);
     $('logout').addEventListener('click', () => { store.set(KEY, ''); raw = null; state = 'loading'; cache = {}; all(); ask(); });
     new MutationObserver((l) => { if (l.some((m) => m.target.tagName === 'SECTION')) all(); }).observe($('app'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
