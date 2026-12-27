@@ -1,2 +1,2 @@
-// رابط الـ Web app بتاع Apps Script (بينتهي بـ /exec). الرابط مش سر، المفتاح هو السر ومبيتكتبش هنا.
-window.RCA_API = 'https://script.google.com/macros/s/AKfycbzsAE37mt2kpkg77ReJz5Z3VYPJfFJF6bhRPzNg93aPB9uCPat5nffjcqnwq9UnNoJ6YA/exec';
+// الموقع بيكلم /api على نفس الدومين، و src/worker.js هو اللي بيكلم Apps Script. المفتاح مبيتكتبش هنا.
+window.RCA_API = '/api';
