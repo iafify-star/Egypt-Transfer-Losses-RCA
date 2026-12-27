@@ -19,7 +19,7 @@
 1. افتح https://script.google.com واعمل New project، والزق `apps-script/Code.gs`.
 2. اختار `setup` ودوس Run ووافق على الصلاحيات. هيظهر في الـ Execution log مفتاحين: `KEY` للموقع و`WRITE_KEY` لسكريبت Minutes.
 3. Deploy ← New deployment ← Web app. ‏Execute as: Me، و Who has access: Anyone. انسخ الرابط اللي بينتهي بـ `/exec`.
-4. حط الرابط في `public/config.js`، أو اكتبه في الموقع أول مرة مع `KEY`.
+4. الرابط محطوط في `public/config.js`. لو عملت Deployment جديد، غيّره هناك.
 5. ثبّت `userscript/losses-minutes.user.js` في Tampermonkey، ومن القايمة اختار "ربط بالموقع" وحط الرابط و`WRITE_KEY`.
 
 أي حد معاه `KEY` يقدر يشوف الأرقام والأسامي. لو اتسرب، شغّل `setup` تاني فيتعمل مفاتيح جديدة.
